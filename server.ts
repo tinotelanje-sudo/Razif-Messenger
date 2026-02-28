@@ -141,6 +141,17 @@ async function startServer() {
       io.to(data.to).emit("call_accepted", data.signal);
     });
 
+    socket.on("webrtc_signal", (data) => {
+      io.to(data.to).emit("webrtc_signal", {
+        from: data.from,
+        signal: data.signal
+      });
+    });
+
+    socket.on("end_call", (data) => {
+      io.to(data.to).emit("call_ended");
+    });
+
     socket.on("disconnect", () => {
       console.log("User disconnected");
       // Ideally track which user disconnected and update status

@@ -17,6 +17,7 @@ export interface Message {
   media_url?: string;
   is_encrypted: boolean;
   created_at: string;
+  status?: 'sent' | 'pending' | 'failed';
 }
 
 export interface Story {
