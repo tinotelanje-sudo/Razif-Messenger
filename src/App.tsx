@@ -63,6 +63,8 @@ export default function App() {
   const [aiInput, setAiInput] = useState('');
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [pendingMessages, setPendingMessages] = useState<Message[]>([]);
+  const [targetLanguage, setTargetLanguage] = useState('English');
+  const [showLangSelector, setShowLangSelector] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const myVideo = useRef<HTMLVideoElement>(null);
@@ -225,7 +227,7 @@ export default function App() {
   };
 
   const handleTranslate = async (msgId: string, text: string) => {
-    const translated = await translateMessage(text, 'English');
+    const translated = await translateMessage(text, targetLanguage);
     setMessages(prev => prev.map(m => m.id === msgId ? { ...m, content: translated } : m));
   };
 
@@ -599,6 +601,33 @@ export default function App() {
                 </div>
               </div>
               <div className="flex items-center gap-4">
+                <div className="relative">
+                  <button 
+                    onClick={() => setShowLangSelector(!showLangSelector)}
+                    className="p-2 rounded-full hover:bg-white/10 transition-colors flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest opacity-60 hover:opacity-100"
+                  >
+                    <Globe size={16} /> {targetLanguage}
+                  </button>
+                  {showLangSelector && (
+                    <div className={cn(
+                      "absolute top-full right-0 mt-2 w-32 rounded-xl shadow-xl z-50 border overflow-hidden",
+                      isDarkMode ? "bg-[#1A1A1A] border-white/10" : "bg-white border-black/5"
+                    )}>
+                      {['English', 'Malay', 'Indonesian', 'Japanese', 'Korean', 'Arabic', 'French', 'Spanish'].map(lang => (
+                        <button 
+                          key={lang}
+                          onClick={() => { setTargetLanguage(lang); setShowLangSelector(false); }}
+                          className={cn(
+                            "w-full px-4 py-2 text-left text-xs hover:bg-blue-600 hover:text-white transition-colors",
+                            targetLanguage === lang && "bg-blue-600/20 text-blue-500"
+                          )}
+                        >
+                          {lang}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 <button onClick={() => startCall(false)} className="p-2 rounded-full hover:bg-white/10 transition-colors">
                   <Phone size={20} />
                 </button>
@@ -654,14 +683,20 @@ export default function App() {
                       </div>
                       
                       {/* Quick Actions */}
-                      <div className={cn(
-                        "absolute top-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1",
-                        isMe ? "-left-12" : "-right-12"
-                      )}>
-                        <button onClick={() => handleTranslate(msg.id, msg.content)} className="p-1.5 rounded-full bg-white/10 hover:bg-white/20">
-                          <Globe size={14} />
-                        </button>
-                      </div>
+                      {!isMe && (
+                        <div className={cn(
+                          "absolute top-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1",
+                          isMe ? "-left-12" : "-right-12"
+                        )}>
+                          <button 
+                            onClick={() => handleTranslate(msg.id, msg.content)} 
+                            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 shadow-lg backdrop-blur-sm"
+                            title={`Translate to ${targetLanguage}`}
+                          >
+                            <Globe size={14} />
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 );
