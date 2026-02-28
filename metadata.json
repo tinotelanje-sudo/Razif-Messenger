@@ -1,0 +1,9 @@
+{
+  "name": "RAZIF Messenger",
+  "description": "A high-performance, secure instant messaging app with AI integration, real-time calls, and stories.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}
